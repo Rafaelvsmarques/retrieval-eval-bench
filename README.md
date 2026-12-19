@@ -43,3 +43,8 @@ Reference: [Retrieval Eval Bench technical context](https://learn.microsoft.com/
 ## Transparência / Attribution
 
 Código e documentação produzidos com assistência de IA e validação automatizada. Protótipo educacional original, não produto de produção ou evidência de autoria independente; uso somente com dados sintéticos. [Security notes](SECURITY.md).
+
+
+## Revisão incremental V5 — 19/12/2026
+
+Tipos de identificadores inválidos são rejeitados explicitamente antes da operação de conjunto, inclusive listas e dicionários. Regressões incluídas: 12 testes locais aprovados. A revisão é técnica e parcial; não representa certificação, auditoria de segurança integral ou autoria exclusivamente humana.

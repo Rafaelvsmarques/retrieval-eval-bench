@@ -14,6 +14,16 @@ class EvalTests(unittest.TestCase):
         self.assertEqual(metrics(("a",),("b","a","c"),3)["mrr"],.5)
     def test_duplicate_rejected(self):
         with self.assertRaises(ValueError):metrics(("a",),("a","a"),2)
+    def test_malformed_ids_rejected_with_value_error(self):
+        for invalid in ((["nested"],), ({"nested": True},), "not-a-ranking", None):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    metrics(("a",), invalid, 2)
+
+    def test_invalid_relevant_ids_in_evaluation(self):
+        with self.assertRaises(ValueError):
+            evaluate([Case("q", (["nested"],), (), ())], 1)
+
     def test_empty_truth_rejected(self):
         with self.assertRaises(ValueError):metrics((),("a",),1)
     def test_macro_delta(self):

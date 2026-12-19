@@ -1,4 +1,4 @@
-"""Deterministic evaluation of retrieval rankings against labelled relevant IDs."""
+"""Avaliação determinística de rankings com relevância previamente anotada."""
 from statistics import mean
 from dataclasses import dataclass
 
@@ -11,12 +11,17 @@ class Case:
     citations: tuple[str,...] = ()
 
 def _unique(ids, label):
-    if len(ids)!=len(set(ids)) or any(not isinstance(item,str) or not item.strip() for item in ids):
+    # Valide os tipos antes de montar um conjunto: listas e dicionários não são hashable.
+    if not isinstance(ids, (list, tuple)) or any(
+        not isinstance(item, str) or not item.strip() for item in ids
+    ):
+        raise ValueError(f"{label}: IDs must be non-empty strings")
+    if len(ids) != len(set(ids)):
         raise ValueError(f"{label}: IDs must be non-empty and unique")
     return set(ids)
 
 def metrics(relevant, ranked, k):
-    """Precision@k uses the fixed denominator k, even for a short result list."""
+    """A precisão@k usa k como denominador, mesmo se o ranking for curto."""
     if isinstance(k,bool) or not isinstance(k,int) or not 1<=k<=100:
         raise ValueError("k must be an integer from 1 to 100")
     truth=_unique(relevant,"Relevant")
@@ -34,8 +39,8 @@ def evaluate(cases, k):
     _unique([c.query_id for c in cases],"Query")
     rows=[]
     for case in cases:
-        relevant=set(case.relevant)
-        cited=_unique(case.citations,"Citations")
+        relevant = _unique(case.relevant, "Relevant")
+        cited = _unique(case.citations, "Citations")
         baseline=metrics(case.relevant,case.baseline,k)
         candidate=metrics(case.relevant,case.candidate,k)
         citation_accuracy=(len(cited&relevant)/len(cited)) if cited else None
