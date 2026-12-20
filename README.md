@@ -28,6 +28,8 @@ Abra http://127.0.0.1:8000 para a interface e /docs para Swagger/OpenAPI. Não f
 
 ```sh
 python -m unittest discover -s tests -v
+# Opcional: Node.js 22+ para regressões da interface
+node --test tests/ui.test.mjs
 ```
 
 Verificação local: 10 testes Python aprovados, incluindo contrato HTTP via TestClient. Dependências instaladas no ambiente de validação: FastAPI 0.141.1, Pydantic 2.13.4, httpx 0.28.1. O cliente de teste apresentou aviso de depreciação; não houve falhas. CI configurada para repetir os testes, não pressupõe aprovação até aparecer uma execução real.

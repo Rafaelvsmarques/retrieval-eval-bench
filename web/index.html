@@ -4,5 +4,24 @@
 const $=id=>document.getElementById(id),sample=[{query_id:"suporte",relevant:["guia","faq"],baseline:["politica","guia","registro"],candidate:["guia","faq","registro"],citations:["guia","faq"]},{query_id:"backup",relevant:["manual"],baseline:["registro","manual"],candidate:["manual","registro"],citations:["manual"]}];
 $("cases").value=JSON.stringify(sample,null,2);
 function render(data){$("headline").textContent=data.query_count+" consultas avaliadas · k="+data.k;$("report").replaceChildren();const table=document.createElement("table"),thead=document.createElement("thead"),h=document.createElement("tr");for(const label of ["Métrica","Base","Candidata","Diferença"]){const th=document.createElement("th");th.textContent=label;th.scope="col";h.append(th)}thead.append(h);table.append(thead);for(const [key,label] of [["precision","Precision@k"],["recall","Recall@k"],["mrr","MRR@k"]]){const row=document.createElement("tr");for(const val of [label,data.baseline[key].toFixed(3),data.candidate[key].toFixed(3),(data.delta[key]>=0?"+":"")+data.delta[key].toFixed(3)]){const td=document.createElement("td");td.textContent=val;row.append(td)}table.append(row)}$("report").append(table);$("detail").textContent=JSON.stringify({citations:data.citation_metrics,queries:data.queries},null,2)}
-$("form").addEventListener("submit",async e=>{e.preventDefault();$("headline").textContent="Avaliando…";$("detail").textContent="";$("report").replaceChildren();try{const response=await fetch("/api/evaluate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:Number($("k").value),cases:JSON.parse($("cases").value)})});const data=await response.json();if(!response.ok)throw Error(JSON.stringify(data.detail));render(data)}catch(error){$("headline").textContent="Entrada inválida";$("detail").textContent=error.message}});
+let latestRequest=0;
+$("form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const request=++latestRequest;
+  $("headline").textContent="Avaliando…";
+  $("detail").textContent="";
+  $("report").replaceChildren();
+  try{
+    const response=await fetch("/api/evaluate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:Number($("k").value),cases:JSON.parse($("cases").value)})});
+    const data=await response.json();
+    if(!response.ok)throw Error(JSON.stringify(data.detail));
+    // A resposta exibida deve corresponder à última avaliação solicitada.
+    if(request===latestRequest)render(data);
+  }catch(error){
+    if(request!==latestRequest)return;
+    $("headline").textContent="Entrada inválida";
+    $("detail").textContent=error.message;
+  }
+});
+
 </script></body></html>
