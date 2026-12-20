@@ -1,5 +1,11 @@
 # Retrieval Eval Bench
 
+[API](app.py) · [Casos de teste](tests/) · [English](#english)
+
+### A nova busca melhorou o primeiro resultado?
+
+Imagine que o único documento relevante subiu da terceira posição para a primeira. A precisão nos três primeiros continua em 1/3, mas o ranking recíproco passa de 1/3 para 1. Compare as métricas lado a lado para enxergar essa diferença.
+
 Avaliação determinística de rankings de recuperação usados em sistemas RAG.
 
 Compare baseline and candidate rankings using labelled document IDs, precision@k, recall@k, MRR@k and reference checks.
