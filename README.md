@@ -1,6 +1,6 @@
 # Retrieval Eval Bench
 
-[API](app.py) · [Casos de teste](tests/) · [English](#english)
+[Executar](#executar-localmente) · [API](app.py) · [Testes](#testes) · [English](#english)
 
 ### A nova busca melhorou o primeiro resultado?
 
@@ -15,6 +15,16 @@ Compare baseline and candidate rankings using labelled document IDs, precision@k
 **Problema:** aplicações empresariais precisam de processos reproduzíveis e verificáveis; este laboratório é parte do portfólio de aprendizagem de Rafael Marques, sem dados reais ou alegação de implantação comercial.
 
 **Arquitetura:** FastAPI/Pydantic → casos rotulados → métricas por consulta → médias macro e diferenças. Precision@k tem denominador fixo k; recall usa o total relevante; MRR usa o primeiro resultado relevante no top-k. A precisão de citações mede a proporção de IDs citados que são relevantes; a presença no top-k é calculada separadamente. As médias de citações incluem apenas consultas com citações. Essas métricas não avaliam a veracidade do texto. Nenhum LLM é chamado.
+
+### Fluxo de avaliação / Evaluation flow
+
+```mermaid
+flowchart LR
+  A[Casos sintéticos rotulados] --> B[Rankings de referência e candidato]
+  B --> C[Validação FastAPI / Pydantic]
+  C --> D[Precision, recall, MRR e citações]
+  D --> E[Comparação das médias]
+```
 
 ### Executar localmente
 
